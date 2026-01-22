@@ -11,8 +11,15 @@ logger = setup_logging(__name__)
 
 INGESTION_SERVICE_URL = os.getenv("INGESTION_SERVICE_URL", "http://ingestion-service:8001")
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
+GROQ_BASE_URL = "https://api.groq.com/openai/v1"
 
-client = OpenAI(api_key=OPENAI_API_KEY)
+# The client can work with Groq by just changing the base_url
+if OPENAI_API_KEY and OPENAI_API_KEY.startswith("gsk_"):
+    client = OpenAI(api_key=OPENAI_API_KEY, base_url=GROQ_BASE_URL)
+    MODEL_NAME = "llama-3.3-70b-versatile"
+else:
+    client = OpenAI(api_key=OPENAI_API_KEY)
+    MODEL_NAME = "gpt-4o-mini"
 
 class RAGService:
     async def retrieve_documents(self, question: str) -> List[SearchResult]:
@@ -57,7 +64,7 @@ ANSWER: <your_answer>
 
         try:
             response = client.chat.completions.create(
-                model="gpt-3.5-turbo",
+                model=MODEL_NAME,
                 messages=[
                     {"role": "system", "content": "You are a specialized RAG assistant that reasons before answering."},
                     {"role": "user", "content": prompt}

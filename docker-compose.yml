@@ -36,6 +36,14 @@ services:
     depends_on:
       - ingestion-service
 
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    depends_on:
+      - ingestion-service
+      - inference-service
+
   gateway:
     image: nginx:alpine
     volumes:
@@ -45,3 +53,4 @@ services:
     depends_on:
       - ingestion-service
       - inference-service
+      - frontend

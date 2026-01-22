@@ -31,6 +31,13 @@ class ElasticsearchClient:
             refresh=True
         )
 
+    def delete_document(self, doc_id: str):
+        return self.client.delete(
+            index=self.index_name,
+            id=doc_id,
+            refresh=True
+        )
+
     def search(self, query: str, top_k: int = 5):
         resp = self.client.search(
             index=self.index_name,

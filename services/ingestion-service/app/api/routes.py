@@ -25,6 +25,19 @@ async def ingest_document(doc: Document):
         logger.error(f"Failed to ingest document {doc.id}: {e}")
         raise HTTPException(status_code=500, detail="Failed to index document")
 
+@router.delete("/documents/{doc_id}")
+async def delete_document(doc_id: str):
+    """
+    Delete a document from Elasticsearch.
+    """
+    logger.info(f"Deleting document: {doc_id}")
+    try:
+        es_manager.delete_document(doc_id)
+        return {"status": "success", "message": f"Document {doc_id} deleted"}
+    except Exception as e:
+        logger.error(f"Failed to delete document {doc_id}: {e}")
+        raise HTTPException(status_code=500, detail="Failed to delete document")
+
 @router.get("/search", response_model=List[SearchResult])
 async def search_documents(
     query: str = Query(..., min_length=1), 
